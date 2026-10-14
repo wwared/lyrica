@@ -31,6 +31,8 @@
   --aqua: #8ec07c;
   --blue: #83a598;
   --purple: #d3869b;
+  --on-orange: var(--fg);
+  --selected-fg: var(--yellow);
   font-family:
     "Iosevka Aile",
     system-ui,
@@ -43,6 +45,30 @@
   /* Mode switch; SWITCH_MS / SWITCH_EASE in app.tsx match. */
   --switch-ms: 350ms;
   --switch-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Gruvbox light: bg0, bg0_s, bg1, fg1, then fg3 for both muted roles (fg4
+   would be 3.9:1 on bg0_s), bg2; accents faded (`--orange` neutral, for
+   fills only). Yellow text is 2.2:1 on bg2, so selections take fg1; orange
+   buttons take bg0. */
+:root.light {
+  color-scheme: light;
+  --bg: #fbf1c7;
+  --bg-soft: #f2e5bc;
+  --bg1: #ebdbb2;
+  --fg: #3c3836;
+  --muted: #665c54;
+  --fg3: #665c54;
+  --track: #d5c4a1;
+  --yellow: #b57614;
+  --orange: #d65d0e;
+  --bright-orange: #af3a03;
+  --green: #79740e;
+  --aqua: #427b58;
+  --blue: #076678;
+  --purple: #8f3f71;
+  --on-orange: var(--bg);
+  --selected-fg: var(--fg);
 }
 
 * {
@@ -393,7 +419,7 @@ body {
 
 .names button[aria-selected="true"] {
   background: var(--track);
-  color: var(--yellow);
+  color: var(--selected-fg);
 }
 
 .dialog footer {
@@ -409,6 +435,7 @@ body {
   border-radius: 22px;
   background: var(--orange);
   font-weight: 600;
+  color: var(--on-orange);
 }
 
 .dialog .primary:active:not(:disabled) {
@@ -632,7 +659,7 @@ body {
 }
 
 .queue-row.focused > * {
-  color: var(--yellow);
+  color: var(--selected-fg);
 }
 
 /* Pinned to the bottom, with fixed-height children, so nothing moves when the
@@ -966,17 +993,19 @@ body {
   width: 48px;
 }
 
-/* Mini: hidden. They keep their place (left and right edges), so they fade
-   out fast, before the sliding transport and art reach them (~80 ms), and
-   back in only at the end of the switch, once they have left (~250 ms at
-   375 px). */
+/* Mini: hidden, with the theme bulb. They keep their place (left and right
+   edges, top right), so they fade out fast, before the sliding transport and
+   art reach them (~80 ms), and back in only at the end of the switch, once
+   they have left (~250 ms at 375 px). */
 .extras,
-.modes {
+.modes,
+.theme {
   transition: opacity 100ms var(--switch-ease) 250ms;
 }
 
 .mini .extras,
-.mini .modes {
+.mini .modes,
+.mini .theme {
   opacity: 0;
   visibility: hidden;
   transition:
@@ -1121,6 +1150,39 @@ body {
   transform: rotate(180deg);
 }
 
+/* Full mode only, where the mini toolbar's last icon sits; fades like
+   `.extras`. Painted above the art, which it may overlap on short screens. */
+.theme {
+  position: absolute;
+  top: var(--top);
+  right: calc(env(safe-area-inset-right) + 10px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.theme:active {
+  background: var(--track);
+}
+
+.theme[aria-pressed="true"] {
+  color: var(--yellow);
+}
+
+.theme svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .queue,
   .mini .queue,
@@ -1130,6 +1192,8 @@ body {
   .volume.open,
   .modes,
   .mini .modes,
+  .theme,
+  .mini .theme,
   .track,
   .switch svg {
     transition: none;

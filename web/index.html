@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#282828" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Lyrica" />
@@ -22,6 +22,19 @@
       // iOS home-screen app; see --app-height in style.css.
       if (navigator.standalone)
         document.documentElement.classList.add("standalone");
+      // Before the first paint; see theme.ts.
+      {
+        let theme = null;
+        try {
+          theme = sessionStorage.getItem("lyrica-theme");
+        } catch {}
+        if (
+          theme === null
+            ? matchMedia("(prefers-color-scheme: light)").matches
+            : theme === "light"
+        )
+          document.documentElement.classList.add("light");
+      }
     </script>
   </head>
   <body>

@@ -16,6 +16,7 @@ import { QueueList } from "./queue";
 import { queueStore } from "./queue-store";
 import { SEARCH, SearchBar, SearchPill, useSearchMode } from "./search-mode";
 import { useStream } from "./stream";
+import { useTheme } from "./theme";
 import { Volume } from "./volume";
 import { useWakeLock } from "./wake";
 import {
@@ -60,6 +61,7 @@ export function App() {
     return () => c.close();
   }, []);
   useWakeLock();
+  const [light, toggleLight] = useTheme();
   // Stable, so passing them never invalidates the list's or toolbar's memo.
   const [send] = useState(
     () => (command: Command) => connection.current?.send(command),
@@ -287,6 +289,14 @@ export function App() {
           <div class="modes">{modes()}</div>
         </div>
       </section>
+      <button
+        class="theme"
+        aria-label="Light mode"
+        aria-pressed={light}
+        onClick={toggleLight}
+      >
+        <Icon path={light ? LIGHTBULB_ON : LIGHTBULB_OFF} />
+      </button>
     </main>
   );
 }
@@ -575,6 +585,12 @@ const EXPAND = "M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z";
 // Material Icons (Apache 2.0): headphones.
 const HEADPHONES =
   "M12 3c-4.97 0-9 4.03-9 9v7c0 1.1.9 2 2 2h4v-8H5v-1c0-3.87 3.13-7 7-7s7 3.13 7 7v1h-4v8h4c1.1 0 2-.9 2-2v-7c0-4.97-4.03-9-9-9z";
+// Material Icons (Apache 2.0): lightbulb (outlined); the filled one is its
+// outer contour, so the shape doesn't shift on toggle.
+const LIGHTBULB_OFF =
+  "M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7zm2.85 11.1l-.85.6V16h-4v-2.3l-.85-.6C7.8 12.16 7 10.63 7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.63-.8 3.16-2.15 4.1z";
+const LIGHTBULB_ON =
+  "M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z";
 // Material Icons (Apache 2.0): volume_up.
 const VOLUME =
   "M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z";

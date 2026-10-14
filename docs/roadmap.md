@@ -15,7 +15,7 @@ All features below are done and checked on phones, except the volume pill, the q
 - **Player toggles in mini mode:** play here, volume, random, single and repeat, in the toolbar's evenly spaced row between the playlists and album buttons; the volume pill grows down from there, the same size as in full mode.
 - **Play here:** plays MPD's `httpd` stream in the browser, with title, artist, album and cover on the lock screen.
 - **iOS fit:** fixed viewport (no bounce, no zoom, no selection), full height in home-screen apps, safe areas, content below the system fade at the top of home-screen apps.
-- **Dark only:** gruvbox dark with its accent colours, regardless of the system setting.
+- **Gruvbox dark and light:** the system's scheme at first, a lightbulb in full mode switches it for the session.
 - **PWA:** app icon and favicon, screen kept on while visible, portrait on Android.
 
 ## Open work
