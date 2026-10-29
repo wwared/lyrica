@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 
 const RETRY_MS = 1000;
 
-type Stream = { start(url: string): void; stop(): void };
+type Stream = { start(url: string): void; stop(): void; restart(): void };
 
 /** What the lock screen and Control Center show while the stream plays. */
 export type NowPlaying = {
@@ -25,8 +25,9 @@ function show({ title, artist, album, artwork }: NowPlaying) {
 
 /**
  * MPD's `httpd` output, played by a detached `Audio` (no controls on the
- * page). The stream is live: `stop` unloads it, closing the connection, and
- * `start` opens a new one, so audio never resumes from a stale buffer.
+ * page). The stream is live: `stop` unloads it, closing the connection,
+ * `start` opens a new one and `restart` does both while on, so audio never
+ * resumes from a stale buffer.
  */
 function createStream(
   onChange: (on: boolean) => void,
@@ -55,13 +56,24 @@ function createStream(
     onChange(true);
   };
 
-  const stop = () => {
-    if (url === null) return;
-    url = null;
+  const unload = () => {
     window.clearTimeout(retry);
     audio.removeAttribute("src");
     audio.load();
+  };
+
+  const stop = () => {
+    if (url === null) return;
+    url = null;
+    unload();
     onChange(false);
+  };
+
+  // Off then on, without the toggle changing.
+  const restart = () => {
+    if (url === null) return;
+    unload();
+    load();
   };
 
   // The stream ends or fails when MPD stops (closing the output) or the
@@ -88,17 +100,18 @@ function createStream(
     navigator.mediaSession.setActionHandler("stop", stop);
   }
 
-  return { start, stop };
+  return { start, stop, restart };
 }
 
 /**
- * Whether the stream at `url` is playing here, and a toggle for it. `info`
- * is kept current in the Media Session.
+ * Whether the stream at `url` is playing here, a toggle for it, and a stable
+ * `restart` that rejoins it while on. `info` is kept current in the Media
+ * Session.
  */
 export function useStream(
   url: string | null,
   info: NowPlaying,
-): [boolean, () => void] {
+): [boolean, () => void, () => void] {
   const [on, setOn] = useState(false);
   const latest = useRef(info);
   latest.current = info;
@@ -118,5 +131,6 @@ export function useStream(
     if (on) stream.current?.stop();
     else if (url !== null) stream.current?.start(url);
   };
-  return [on, toggle];
+  const [restart] = useState(() => () => stream.current?.restart());
+  return [on, toggle, restart];
 }

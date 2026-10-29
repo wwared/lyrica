@@ -28,6 +28,15 @@ import {
 } from "./ws";
 
 const TOAST_MS = 3000;
+// Commands that may change the song; each also rejoins play here, dropping
+// its drifted buffer. In the tap, before the outcome is known: iOS only
+// allows `play()` in a gesture.
+const REJOIN: Partial<Record<Command["type"], true>> = {
+  previous: true,
+  next: true,
+  playid: true,
+  albumstart: true,
+};
 
 export function App() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
@@ -63,9 +72,6 @@ export function App() {
   useWakeLock();
   const [light, toggleLight] = useTheme();
   // Stable, so passing them never invalidates the list's or toolbar's memo.
-  const [send] = useState(
-    () => (command: Command) => connection.current?.send(command),
-  );
   const [list] = useState(
     () => () => connection.current?.playlists() ?? Promise.resolve(null),
   );
@@ -82,7 +88,7 @@ export function App() {
         ? "Offline"
         : (snapshot.title ?? "Nothing playing");
   const cover = useCover(snapshot === null ? undefined : snapshot.folder);
-  const [listening, toggleListening] = useStream(streamUrl, {
+  const [listening, toggleListening, restartStream] = useStream(streamUrl, {
     title: heading,
     artist: snapshot?.artist ?? "",
     album: snapshot?.album ?? "",
@@ -91,6 +97,11 @@ export function App() {
       cover === undefined
         ? undefined
         : new URL(cover ?? noCover, location.href).href,
+  });
+  // Stable, so passing it never invalidates the list's or toolbar's memo.
+  const [send] = useState(() => (command: Command) => {
+    connection.current?.send(command);
+    if (REJOIN[command.type]) restartStream();
   });
   const [mini, setMini] = useState(false);
   // Layout effect: opening centres the list before the fade-in's first frame.

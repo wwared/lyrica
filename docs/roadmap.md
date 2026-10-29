@@ -13,7 +13,7 @@ All features below are done and checked on phones, except the volume pill, the q
 - **Album from the start:** a toolbar button, its last, plays the current song's album from its first entry with random and single off (repeat and the queue untouched) and centres the list on it.
 - **Search mode:** a toolbar button turns the toolbar into a search field with a clear button; the query language (words, quoted text, `^`, `-`, `/regex/`, `field:`) finds matches in the queue, the first after the current song centred, ▲▼ in a pill over the list's bottom step through them (wrapping), with their position and count, matches marked in the list; auto-centring held meanwhile; leaving by ✕, Escape or full mode.
 - **Player toggles in mini mode:** play here, volume, random, single and repeat, in the toolbar's evenly spaced row between the playlists and album buttons; the volume pill grows down from there, the same size as in full mode.
-- **Play here:** plays MPD's `httpd` stream in the browser, with title, artist, album and cover on the lock screen.
+- **Play here:** plays MPD's `httpd` stream in the browser, with title, artist, album and cover on the lock screen; previous, next, row taps and the album button rejoin it, cutting drifted latency.
 - **iOS fit:** fixed viewport (no bounce, no zoom, no selection), full height in home-screen apps, safe areas, content below the system fade at the top of home-screen apps.
 - **Gruvbox dark and light:** the system's scheme at first, a lightbulb in full mode switches it for the session.
 - **PWA:** app icon and favicon, screen kept on while visible, portrait on Android.
