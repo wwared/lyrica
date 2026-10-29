@@ -35,8 +35,8 @@
 
           # Upstream webfont release: nixpkgs only packages TTF/TTC builds of Iosevka.
           iosevkaAile = pkgs.fetchzip {
-            url = "https://github.com/be5invis/Iosevka/releases/download/v34.9.0/PkgWebFont-IosevkaAile-34.9.0.zip";
-            hash = "sha256-G0WtYPxoWQQi4H00xwCYfEbb2bWQvZrB8Rp7HVGiH04=";
+            url = "https://github.com/be5invis/Iosevka/releases/download/v34.9.1/PkgWebFont-IosevkaAile-34.9.1.zip";
+            hash = "sha256-SWgN1wPrOZNUJdUwMyyWSnhWqZRx463yXimeOfxjR8U=";
             stripRoot = false;
           };
           # The weights the UI uses; Vite bundles them from web/src/fonts.
