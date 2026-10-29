@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 
 const RETRY_MS = 1000;
+const REJOIN_MS = 3000;
 
 type Stream = { start(url: string): void; stop(): void; restart(): void };
 
@@ -105,11 +106,13 @@ function createStream(
 
 /**
  * Whether the stream at `url` is playing here, a toggle for it, and a stable
- * `restart` that rejoins it while on. `info` is kept current in the Media
+ * `rejoin`: song changes to `song` within `REJOIN_MS` of it restart the
+ * stream, dropping its drifted buffer. `info` is kept current in the Media
  * Session.
  */
 export function useStream(
   url: string | null,
+  song: number | null,
   info: NowPlaying,
 ): [boolean, () => void, () => void] {
   const [on, setOn] = useState(false);
@@ -126,11 +129,20 @@ export function useStream(
   useEffect(() => {
     if (url === null) stream.current?.stop();
   }, [url]);
+  const until = useRef(0);
+  // After the switch, not in the tap: joining earlier plays the old song first.
+  useEffect(() => {
+    if (song !== null && performance.now() < until.current) {
+      stream.current?.restart();
+    }
+  }, [song]);
   // Starts in the click handler itself: iOS only allows `play()` in a gesture.
   const toggle = () => {
     if (on) stream.current?.stop();
     else if (url !== null) stream.current?.start(url);
   };
-  const [restart] = useState(() => () => stream.current?.restart());
-  return [on, toggle, restart];
+  const [rejoin] = useState(() => () => {
+    until.current = performance.now() + REJOIN_MS;
+  });
+  return [on, toggle, rejoin];
 }
